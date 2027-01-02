@@ -2548,5 +2548,125 @@
     "hasTextFree": true,
     "createdAt": "2026-12-24T15:18:13.947Z",
     "source": "samples"
+  },
+  {
+    "id": "afterburner-night-sortie-1440p-notext",
+    "title": "Afterburner · Night sortie",
+    "generator": "afterburner",
+    "presetId": "night-sortie",
+    "params": {},
+    "device": "1440p",
+    "width": 2560,
+    "height": 1440,
+    "tags": [
+      "afterburner",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/afterburner-night-sortie-1440p-notext-preview.webp",
+    "downloadUrl": "/gallery/afterburner-night-sortie-1440p-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T07:47:37.520Z",
+    "source": "samples"
+  },
+  {
+    "id": "afterburner-wind-tunnel-iphone-notext",
+    "title": "Afterburner · Wind tunnel",
+    "generator": "afterburner",
+    "presetId": "wind-tunnel",
+    "params": {},
+    "device": "iphone",
+    "width": 1290,
+    "height": 2796,
+    "tags": [
+      "afterburner",
+      "phone",
+      "sample"
+    ],
+    "previewUrl": "/gallery/afterburner-wind-tunnel-iphone-notext-preview.webp",
+    "downloadUrl": "/gallery/afterburner-wind-tunnel-iphone-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T07:47:37.791Z",
+    "source": "samples"
+  },
+  {
+    "id": "afterburner-works-drawing-macbook14-notext",
+    "title": "Afterburner · Works drawing (light)",
+    "generator": "afterburner",
+    "presetId": "works-drawing",
+    "params": {},
+    "device": "macbook14",
+    "width": 3024,
+    "height": 1964,
+    "tags": [
+      "afterburner",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/afterburner-works-drawing-macbook14-notext-preview.webp",
+    "downloadUrl": "/gallery/afterburner-works-drawing-macbook14-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T07:47:38.104Z",
+    "source": "samples"
+  },
+  {
+    "id": "formation-last-light-1440p-notext",
+    "title": "Formation · Last light",
+    "generator": "formation",
+    "presetId": "last-light",
+    "params": {},
+    "device": "1440p",
+    "width": 2560,
+    "height": 1440,
+    "tags": [
+      "formation",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/formation-last-light-1440p-notext-preview.webp",
+    "downloadUrl": "/gallery/formation-last-light-1440p-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T07:47:38.670Z",
+    "source": "samples"
+  },
+  {
+    "id": "formation-diamond-four-iphone-notext",
+    "title": "Formation · Diamond four",
+    "generator": "formation",
+    "presetId": "diamond-four",
+    "params": {},
+    "device": "iphone",
+    "width": 1290,
+    "height": 2796,
+    "tags": [
+      "formation",
+      "phone",
+      "sample"
+    ],
+    "previewUrl": "/gallery/formation-diamond-four-iphone-notext-preview.webp",
+    "downloadUrl": "/gallery/formation-diamond-four-iphone-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T07:47:39.067Z",
+    "source": "samples"
+  },
+  {
+    "id": "formation-above-the-weather-macbook14-notext",
+    "title": "Formation · Above the weather (light)",
+    "generator": "formation",
+    "presetId": "above-the-weather",
+    "params": {},
+    "device": "macbook14",
+    "width": 3024,
+    "height": 1964,
+    "tags": [
+      "formation",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/formation-above-the-weather-macbook14-notext-preview.webp",
+    "downloadUrl": "/gallery/formation-above-the-weather-macbook14-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T07:47:39.612Z",
+    "source": "samples"
   }
 ]
