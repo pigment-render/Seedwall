@@ -4,7 +4,8 @@ import { mix } from "./shared/color";
 import { createNoise2D, fbm } from "./shared/noise";
 import { esc, n, rect, svgDoc, unit } from "./shared/svg";
 import { backgroundParams, type BackgroundParams } from "./shared/background";
-import { JETS, JET_IDS, jetMesh, type Face, type JetId, type Piece, type Pt2, type Pt3 } from "./shared/jets";
+import { JETS, JET_IDS, jetMesh, type Face, type JetId, type Pt2, type Pt3 } from "./shared/jets";
+import { axes, pieceOrder, slots, turner } from "./shared/flight";
 import { freeRows } from "./shared/layout";
 import { clearZonesMask, layoutText, textParams, type TextParams } from "./shared/text";
 
@@ -63,31 +64,6 @@ const presets: Preset<P>[] = [
   { id: "coming-home", title: "Coming home", params: { bg: "#14343a", haze: "#e9d8a6", cloud: "#2c5a5c", sun: "#fff8df", paint: "#5d7472", glow: "#dff7ff", jet: "twin", shape: "vic", count: 5, heading: -32, climb: 4, bank: 30, flame: 0, trails: 0.5, stars: 0, sunSize: 13, seed: 44 } },
 ];
 
-/** Places behind the leader, as (jet lengths back, jet lengths to the right). */
-function slots(shape: string, count: number): Pt2[] {
-  const back = 0.82, side = 0.74;
-  if (shape === "echelon") return Array.from({ length: count }, (_, i) => [i * back, i * side]);
-  if (shape === "diamond") {
-    // Rows of 1, 2, 1 for four jets and 1, 2, 3, 2, 1 for nine; anything between fills from the front.
-    const rows = count <= 4 ? [1, 2, 1] : [1, 2, 3, 2, 1];
-    return rows.flatMap((w, r) => Array.from({ length: w }, (_, k): Pt2 => [r * back, (k - (w - 1) / 2) * 2 * side])).slice(0, count);
-  }
-  return Array.from({ length: count }, (_, i) => { const r = Math.ceil(i / 2); return [r * back, r * side * (i % 2 ? 1 : -1)]; });
-}
-
-interface Axes { f: Pt3; r: Pt3; u: Pt3 }
-
-/** Forward, right and up of the jets on screen: X right, Y up, Z towards you. */
-function axes(heading: number, climb: number, bank: number): Axes {
-  const rad = Math.PI / 180;
-  const h = heading * rad, c = climb * rad, b = bank * rad;
-  const f: Pt3 = [Math.cos(h) * Math.cos(c), Math.sin(c), -Math.sin(h) * Math.cos(c)];
-  const l: Pt3 = [-Math.sin(h), 0, -Math.cos(h)];
-  const u: Pt3 = [f[1] * l[2] - f[2] * l[1], f[2] * l[0] - f[0] * l[2], f[0] * l[1] - f[1] * l[0]];
-  const blend = (a: Pt3, p: number, d: Pt3, q: number): Pt3 => [a[0] * p + d[0] * q, a[1] * p + d[1] * q, a[2] * p + d[2] * q];
-  return { f, r: blend(l, -Math.cos(b), u, -Math.sin(b)), u: blend(u, Math.cos(b), l, -Math.sin(b)) };
-}
-
 export const formation: Generator<P> = {
   id: "formation",
   name: "Formation",
@@ -107,17 +83,7 @@ export const formation: Generator<P> = {
     /* ---------- the jets ---------- */
 
     const ax = axes(p.heading, p.climb, p.bank);
-    const turn = (v: Pt3): Pt3 => {
-      // Mesh x runs backwards from the nose.
-      const a = -v[0], b = v[1], c = v[2];
-      return [ax.f[0] * a + ax.r[0] * b + ax.u[0] * c, ax.f[1] * a + ax.r[1] * b + ax.u[1] * c, ax.f[2] * a + ax.r[2] * b + ax.u[2] * c];
-    };
-    // Drawing order of the pieces, far to near, from which side, end and face of the jet we see.
-    const wings: Piece[] = ax.r[2] > 0 ? ["left", "right"] : ["right", "left"];
-    const fins: Piece[] = ax.r[2] > 0 ? ["finLeft", "finRight"] : ["finRight", "finLeft"];
-    const above = ax.u[2] > 0, behind = ax.f[2] < 0;
-    const middle: Piece[] = [...(behind ? [] : ["nozzle"] as const), ...(above ? ["core", "glass"] as const : ["glass", "core"] as const), ...(behind ? ["nozzle"] as const : [])];
-    const stack: Piece[] = [...(above ? [] : fins), wings[0]!, ...middle, wings[1]!, ...(above ? fins : [])];
+    const turn = turner(ax), stack = pieceOrder(ax), behind = ax.f[2] < 0;
     const LEN = 17000;
     const meshes = new Map<JetId, Face[]>();
     const spin = Math.floor(rng() * JET_IDS.length);

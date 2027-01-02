@@ -3,6 +3,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { getGenerator, renderWallpaper, resolveParams, type AnyGenerator, type Params } from "../../src/generators";
 import { validateManifest, type GalleryItem } from "../../src/lib/gallery";
+import { inlinePhotoFiles } from "../../src/lib/server/photoFiles";
 import { svgToPngBuffer } from "../../src/lib/server/rasterize";
 
 export interface Job {
@@ -33,7 +34,7 @@ export function writeOutput(r: Rendered, outDir: string, format: "png" | "svg"):
   mkdirSync(outDir, { recursive: true });
   const notext = r.params["text.none"] === true ? "-notext" : "";
   const file = join(outDir, `${baseName(r.job, notext)}.${format}`);
-  writeFileSync(file, format === "svg" ? r.svg : svgToPngBuffer(r.svg));
+  writeFileSync(file, format === "svg" ? inlinePhotoFiles(r.svg) : svgToPngBuffer(r.svg));
   return file;
 }
 

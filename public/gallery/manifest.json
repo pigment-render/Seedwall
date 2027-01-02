@@ -2668,5 +2668,65 @@
     "hasTextFree": true,
     "createdAt": "2027-01-02T07:47:39.612Z",
     "source": "samples"
+  },
+  {
+    "id": "high-altitude-behind-the-summit-1440p-notext",
+    "title": "High Altitude · Behind the summit",
+    "generator": "high-altitude",
+    "presetId": "behind-the-summit",
+    "params": {},
+    "device": "1440p",
+    "width": 2560,
+    "height": 1440,
+    "tags": [
+      "high-altitude",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/high-altitude-behind-the-summit-1440p-notext-preview.webp",
+    "downloadUrl": "/gallery/high-altitude-behind-the-summit-1440p-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T08:01:29.976Z",
+    "source": "samples"
+  },
+  {
+    "id": "high-altitude-over-the-andes-iphone-notext",
+    "title": "High Altitude · Over the Andes",
+    "generator": "high-altitude",
+    "presetId": "over-the-andes",
+    "params": {},
+    "device": "iphone",
+    "width": 1290,
+    "height": 2796,
+    "tags": [
+      "high-altitude",
+      "phone",
+      "sample"
+    ],
+    "previewUrl": "/gallery/high-altitude-over-the-andes-iphone-notext-preview.webp",
+    "downloadUrl": "/gallery/high-altitude-over-the-andes-iphone-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T08:01:31.660Z",
+    "source": "samples"
+  },
+  {
+    "id": "high-altitude-into-the-sun-macbook14-notext",
+    "title": "High Altitude · Into the sun",
+    "generator": "high-altitude",
+    "presetId": "into-the-sun",
+    "params": {},
+    "device": "macbook14",
+    "width": 3024,
+    "height": 1964,
+    "tags": [
+      "high-altitude",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/high-altitude-into-the-sun-macbook14-notext-preview.webp",
+    "downloadUrl": "/gallery/high-altitude-into-the-sun-macbook14-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2027-01-02T08:01:36.980Z",
+    "source": "samples"
   }
 ]

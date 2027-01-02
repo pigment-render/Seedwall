@@ -1,5 +1,6 @@
 import { getDevice } from "@/config/devices";
 import { getGenerator, renderWallpaper, type Params } from "@/generators";
+import { hasPhotos } from "@/lib/photos";
 
 /** Largest side and pixel count the image API will render (a 6K display fits). */
 export const MAX_SIDE = 6144;
@@ -39,7 +40,7 @@ export async function wallpaperResponse(genId: string, params: Params, size: Ima
     "Access-Control-Allow-Origin": "*",
     ...extraHeaders,
   };
-  if (format === "svg") return new Response(svg, { headers: { ...headers, "Content-Type": "image/svg+xml; charset=utf-8" } });
+  if (format === "svg") return new Response(hasPhotos(svg) ? (await import("./photoFiles")).inlinePhotoFiles(svg) : svg, { headers: { ...headers, "Content-Type": "image/svg+xml; charset=utf-8" } });
   const { svgToPngBuffer } = await import("./rasterize");
   return new Response(new Uint8Array(svgToPngBuffer(svg)), { headers: { ...headers, "Content-Type": "image/png" } });
 }
