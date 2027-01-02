@@ -213,4 +213,4 @@ New looks are welcome. Each one is a single file in `src/generators/`. Start fro
 
 ## License
 
-[MIT](LICENSE). The bundled fonts are under the SIL Open Font License; see [`public/fonts/LICENSE.md`](public/fonts/LICENSE.md).
+[MIT](LICENSE). The bundled fonts are under the SIL Open Font License; see [`public/fonts/LICENSE.md`](public/fonts/LICENSE.md). The sky photographs are CC0; see [`public/skies/CREDITS.md`](public/skies/CREDITS.md).

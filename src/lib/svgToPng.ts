@@ -1,7 +1,9 @@
 /**
  * Browser-side export. An SVG drawn into a canvas via <img> can't see page fonts,
- * so the font files the SVG uses are inlined as data: URLs first.
+ * so the font files the SVG uses are inlined as data: URLs first. The same goes for photos.
  */
+import { embedPhotos, hasPhotos } from "./photos";
+
 const FONT_FILES: Record<string, { regular: string; italic: string }> = {
   Lora: { regular: "/fonts/Lora-Regular.ttf", italic: "/fonts/Lora-Italic.ttf" },
   Inter: { regular: "/fonts/Inter-Regular.ttf", italic: "/fonts/Inter-Italic.ttf" },
@@ -12,12 +14,12 @@ const FONT_FILES: Record<string, { regular: string; italic: string }> = {
 
 const cache = new Map<string, Promise<string>>();
 
-function fontDataUrl(path: string): Promise<string> {
+function dataUrl(path: string): Promise<string> {
   let p = cache.get(path);
   if (!p) {
     p = fetch(path)
       .then((r) => {
-        if (!r.ok) throw new Error(`font ${path}: ${r.status}`);
+        if (!r.ok) throw new Error(`${path}: ${r.status}`);
         return r.blob();
       })
       .then(
@@ -25,10 +27,11 @@ function fontDataUrl(path: string): Promise<string> {
           new Promise<string>((resolve, reject) => {
             const fr = new FileReader();
             fr.onload = () => resolve(String(fr.result));
-            fr.onerror = () => reject(fr.error ?? new Error("font read failed"));
+            fr.onerror = () => reject(fr.error ?? new Error("file read failed"));
             fr.readAsDataURL(blob);
           }),
       );
+    p.catch(() => cache.delete(path)); // let the next try fetch it again
     cache.set(path, p);
   }
   return p;
@@ -38,7 +41,7 @@ export async function embedFonts(svg: string): Promise<string> {
   const rules: string[] = [];
   for (const [family, files] of Object.entries(FONT_FILES)) {
     if (!svg.includes(family)) continue;
-    const [reg, ital] = await Promise.all([fontDataUrl(files.regular), fontDataUrl(files.italic)]);
+    const [reg, ital] = await Promise.all([dataUrl(files.regular), dataUrl(files.italic)]);
     rules.push(
       `@font-face{font-family:'${family}';src:url(${reg}) format('truetype');font-style:normal}`,
       `@font-face{font-family:'${family}';src:url(${ital}) format('truetype');font-style:italic}`,
@@ -49,8 +52,9 @@ export async function embedFonts(svg: string): Promise<string> {
 }
 
 export async function svgToPngBlob(svg: string, w: number, h: number): Promise<Blob> {
-  const withFonts = await embedFonts(svg);
-  const url = URL.createObjectURL(new Blob([withFonts], { type: "image/svg+xml" }));
+  const photos = hasPhotos(svg);
+  const complete = await embedFonts(await embedPhotos(svg, dataUrl));
+  const url = URL.createObjectURL(new Blob([complete], { type: "image/svg+xml" }));
   try {
     const img = new Image();
     img.decoding = "async";
@@ -62,12 +66,22 @@ export async function svgToPngBlob(svg: string, w: number, h: number): Promise<B
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D is unavailable");
     ctx.drawImage(img, 0, 0, w, h);
+    if (photos) {
+      // Safari can report the SVG as decoded before the photo inside it is, so give it a moment and draw again.
+      await new Promise((done) => setTimeout(done, 150));
+      ctx.drawImage(img, 0, 0, w, h);
+    }
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))), "image/png"),
     );
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** Saves an SVG that works on its own, with any photo it uses inside the file. */
+export async function downloadSvg(svg: string, filename: string): Promise<void> {
+  downloadBlob(new Blob([await embedPhotos(svg, dataUrl)], { type: "image/svg+xml" }), filename);
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

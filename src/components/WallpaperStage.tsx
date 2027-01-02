@@ -6,7 +6,7 @@ import { DEFAULT_DEVICE, getDevice } from "@/config/devices";
 import { getGenerator, renderWallpaper, type Params } from "@/generators";
 import { scopeSvgIds } from "@/lib/scopeSvg";
 import { studioHref } from "@/lib/studioState";
-import { downloadBlob, svgToPngBlob } from "@/lib/svgToPng";
+import { downloadBlob, downloadSvg, svgToPngBlob } from "@/lib/svgToPng";
 import { trackDownload } from "@/lib/analytics";
 import { useDebounced } from "@/lib/useDebounced";
 import { DevicePicker } from "./DevicePicker";
@@ -99,8 +99,10 @@ export function WallpaperStage({ gen, preset, params, name, sharePath, title, su
               {exporting ? "Rendering…" : "Download PNG"}
             </button>
             <button type="button" className="btn" onClick={() => {
-                downloadBlob(new Blob([fullSvg()], { type: "image/svg+xml" }), file("svg"));
-                trackDownload({ source: "seed", format: "svg", generator: gen, width: size.w, height: size.h });
+                downloadSvg(fullSvg(), file("svg")).then(
+                  () => trackDownload({ source: "seed", format: "svg", generator: gen, width: size.w, height: size.h }),
+                  () => setToast("Couldn't save the SVG. Check your connection and try again."),
+                );
               }}>
               SVG
             </button>
