@@ -41,6 +41,9 @@ import { papercut } from "./papercut";
 import { medusa } from "./medusa";
 import { nightTrain } from "./night-train";
 import { koi } from "./koi";
+import { afterburner } from "./afterburner";
+import { formation } from "./formation";
+import { highAltitude } from "./high-altitude";
 
 /** Erase a generator's param type for storage in the registry. */
 const reg = <P extends Params>(g: Generator<P>): AnyGenerator => g as unknown as AnyGenerator;
@@ -89,6 +92,9 @@ export const GENERATORS: readonly AnyGenerator[] = [
   reg(medusa),
   reg(nightTrain),
   reg(koi),
+  reg(afterburner),
+  reg(formation),
+  reg(highAltitude),
 ];
 
 export function getGenerator(id: string): AnyGenerator | undefined {
