@@ -1,46 +1,44 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { getGenerator } from "@/generators";
 import { previewSize, type GalleryItem } from "@/lib/gallery";
 import { WallpaperDialog } from "./WallpaperDialog";
 
-interface Props {
-  items: GalleryItem[];
-  generators: { id: string; name: string }[];
-  /** Hide the filter bar (used for the featured strip on the home page). */
-  compact?: boolean;
-}
-
 type Shape = "all" | "desktop" | "phone";
 type TextFilter = "all" | "text-free" | "with-text";
-type Source = "all" | "drive" | "samples";
 
-export function GalleryGrid({ items, generators, compact }: Props) {
-  const [gen, setGen] = useState("all");
+/** Sets smaller than this are easier to look through than to filter. */
+const FILTER_FROM = 12;
+
+/** The wallpapers of one collection. Large sets get filters, and only the ones that would change something. */
+export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const [shape, setShape] = useState<Shape>("all");
   const [text, setText] = useState<TextFilter>("all");
-  const [source, setSource] = useState<Source>("all");
   const [tag, setTag] = useState("all");
   const [open, setOpen] = useState<GalleryItem | null>(null);
 
-  const tags = useMemo(() => {
+  const has = useMemo(() => {
     const skip = new Set(["desktop", "phone", "text-free", "with-text"]);
-    return [...new Set(items.flatMap((i) => i.tags))].filter((t) => !skip.has(t)).sort();
+    const count = (t: string) => items.filter((i) => i.tags.includes(t)).length;
+    return {
+      shape: new Set(items.map((i) => i.height > i.width)).size > 1,
+      text: new Set(items.map((i) => i.hasTextFree)).size > 1,
+      tags: [...new Set(items.flatMap((i) => i.tags))].filter((t) => !skip.has(t) && count(t) < items.length).sort(),
+    };
   }, [items]);
+  const filters = items.length >= FILTER_FROM;
 
   const shown = items.filter(
     (i) =>
-      (gen === "all" || i.generator === gen) &&
       (shape === "all" || (shape === "phone" ? i.height > i.width : i.width >= i.height)) &&
       (text === "all" || (text === "text-free") === i.hasTextFree) &&
-      (source === "all" || i.source === source) &&
       (tag === "all" || i.tags.includes(tag)),
   );
 
-  const genName = new Map(generators.map((g) => [g.id, g.name]));
-  /** Descriptive alt: generator + title (Drive titles like "Frame 3" mean nothing alone), shape and size. */
+  /** Descriptive alt: look + title (Drive titles like "Frame 3" mean nothing alone), shape and size. */
   const altFor = (i: GalleryItem) => {
-    const name = genName.get(i.generator);
+    const name = getGenerator(i.generator)?.name;
     const label = name && !i.title.startsWith(name) ? `${name} (${i.title})` : i.title;
     return `${label}: ${i.height > i.width ? "phone" : "desktop"} wallpaper, ${i.width}×${i.height}`;
   };
@@ -60,33 +58,25 @@ export function GalleryGrid({ items, generators, compact }: Props) {
 
   return (
     <>
-      {!compact && (
+      {filters && (
         <div className="filters">
-          {chips(source, setSource, [["all", "All"], ["drive", "Drive pack"], ["samples", "Generated"]], "Source")}
-          {chips(shape, setShape, [["all", "Any"], ["desktop", "Desktop"], ["phone", "Phone"]], "Device")}
-          {chips(text, setText, [["all", "Any"], ["text-free", "Text-free"], ["with-text", "With text"]], "Text")}
-          <div className="field">
-            <label className="label" htmlFor="gf-gen">Generator</label>
-            <select id="gf-gen" className="select" value={gen} onChange={(e) => setGen(e.target.value)}>
-              <option value="all">All generators</option>
-              {generators.map((g) => (
-                <option key={g.id} value={g.id}>{g.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label className="label" htmlFor="gf-tag">Tag</label>
-            <select id="gf-tag" className="select" value={tag} onChange={(e) => setTag(e.target.value)}>
-              <option value="all">All tags</option>
-              {tags.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
-          </div>
+          {has.shape && chips(shape, setShape, [["all", "Any"], ["desktop", "Desktop"], ["phone", "Phone"]], "Device")}
+          {has.text && chips(text, setText, [["all", "Any"], ["text-free", "Text-free"], ["with-text", "With text"]], "Text")}
+          {has.tags.length > 1 && (
+            <div className="field">
+              <label className="label" htmlFor="gf-tag">Colour or style</label>
+              <select id="gf-tag" className="select" value={tag} onChange={(e) => setTag(e.target.value)}>
+                <option value="all">All</option>
+                {has.tags.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       )}
-      {!compact && <p className="result-count" aria-live="polite">{shown.length} wallpapers</p>}
-      <div className="gallery-grid">
+      {filters && <p className="result-count" aria-live="polite">{shown.length} wallpapers</p>}
+      <div className={`gallery-grid${filters ? "" : " gallery-large"}`}>
         {shown.map((item, index) => {
           const size = previewSize(item);
           return (
@@ -110,7 +100,7 @@ export function GalleryGrid({ items, generators, compact }: Props) {
                   width={size.width}
                   height={size.height}
                   loading={index < 4 ? "eager" : "lazy"}
-                  fetchPriority={index === 0 && !compact ? "high" : undefined}
+                  fetchPriority={index === 0 ? "high" : undefined}
                   decoding="async"
                   referrerPolicy="no-referrer"
                 />

@@ -42,10 +42,34 @@ describe("high altitude", () => {
       clean(draw({ jet, heading, climb, bank, left, count: 1 }));
   });
 
-  it("turns flames, trails and vapour off", () => {
-    const svg = draw({ flame: 0, trails: 0, vapour: 0 });
+  it("turns flames and trails off", () => {
+    const svg = draw({ flame: 0, trails: 0, accent: "#12ab34" });
     clean(svg);
-    for (const id of ["ha-burn", "ha-t0", "ha-mist0"]) expect(svg).not.toContain(id);
+    expect(draw({ accent: "#12ab34" })).toContain("#12ab34");
+    for (const s of ["ha-t0", "#12ab34"]) expect(svg).not.toContain(s);
+  });
+
+  it("draws outlines: the ink colour is used once, through a mask, and the photo stays visible inside the jets", () => {
+    const svg = draw({ ink: "#ab12cd", body: 0 });
+    expect(svg.match(/#ab12cd/g)).toHaveLength(1);
+    expect(svg).toContain('fill="#ab12cd" mask="url(#ha-ink)"');
+  });
+
+  it("has text by default, and can go without it", () => {
+    for (const p of g.presets) expect(resolveParams(g, p.id, {})["text.line1"]).toBeTruthy();
+    expect(draw()).toContain("Above it all.");
+    expect(draw({ "text.none": true })).not.toMatch(/<text|ha-pool/);
+  });
+
+  it("rasterises with jets partly or fully off the screen", () => {
+    // A group with its own opacity that lands outside the canvas crashes resvg, which takes the process with it.
+    for (const across of [-50, 50]) for (const up of [-50, 50]) svgToPngBuffer(draw({ across, up, scale: 2, flame: 1 }, { w: 300, h: 650 }));
+  });
+
+  it("covers the whole phone screen: a mask inside a mask is cut short by resvg", async () => {
+    const one = (o: Record<string, unknown>) => sharp(svgToPngBuffer(draw({ sky: "sunbreak", ink: "#00ff00", body: 0.4, count: 3, across: 0, heading: 48, trails: 0, flame: 0, ...o }, { w: 300, h: 650 }))).extract({ left: 200, top: 0, width: 100, height: 400 }).raw().toBuffer();
+    const a = await one({}), b = await one({ weight: 0.4, body: 0 });
+    expect(a.equals(b)).toBe(false);
   });
 
   it("links one photo, and uses the small one for thumbnails", () => {

@@ -16,6 +16,7 @@ const config: NextConfig = {
   outputFileTracingIncludes: { "/api/**": ["./public/fonts/**", "./public/skies/**"] },
   // The service worker must always be re-checked, or a stale one could linger.
   // Files in public/ keep their names between deploys (no content hash), so cache for a day, not forever.
+  // Only files: /gallery and /live are pages too, and a browser must not keep those for a day.
   // The site is served from Cloudflare at seedwall.suryansh.work. The Vercel deployment only renders PNGs for it
   // (worker.ts → /api/*), so send every other page on *.vercel.app to the real domain: one copy for search engines.
   redirects: async () => [
@@ -28,7 +29,7 @@ const config: NextConfig = {
   ],
   headers: async () => [
     { source: "/(.*)", headers: SECURITY_HEADERS },
-    { source: "/:dir(gallery|og|live|icons|fonts|home|skies)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { source: "/:dir(gallery|og|live|icons|fonts|home|skies)/:file(.*\\.[a-z0-9]+)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
   ],
 };

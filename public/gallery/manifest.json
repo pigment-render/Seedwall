@@ -2670,7 +2670,7 @@
     "source": "samples"
   },
   {
-    "id": "high-altitude-behind-the-summit-1440p-notext",
+    "id": "high-altitude-behind-the-summit-1440p",
     "title": "High Altitude · Behind the summit",
     "generator": "high-altitude",
     "presetId": "behind-the-summit",
@@ -2683,14 +2683,14 @@
       "desktop",
       "sample"
     ],
-    "previewUrl": "/gallery/high-altitude-behind-the-summit-1440p-notext-preview.webp",
-    "downloadUrl": "/gallery/high-altitude-behind-the-summit-1440p-notext.png",
-    "hasTextFree": true,
-    "createdAt": "2027-01-02T08:01:29.976Z",
+    "previewUrl": "/gallery/high-altitude-behind-the-summit-1440p-preview.webp",
+    "downloadUrl": "/gallery/high-altitude-behind-the-summit-1440p.png",
+    "hasTextFree": false,
+    "createdAt": "2027-01-02T09:58:33.742Z",
     "source": "samples"
   },
   {
-    "id": "high-altitude-over-the-andes-iphone-notext",
+    "id": "high-altitude-over-the-andes-iphone",
     "title": "High Altitude · Over the Andes",
     "generator": "high-altitude",
     "presetId": "over-the-andes",
@@ -2703,14 +2703,14 @@
       "phone",
       "sample"
     ],
-    "previewUrl": "/gallery/high-altitude-over-the-andes-iphone-notext-preview.webp",
-    "downloadUrl": "/gallery/high-altitude-over-the-andes-iphone-notext.png",
-    "hasTextFree": true,
-    "createdAt": "2027-01-02T08:01:31.660Z",
+    "previewUrl": "/gallery/high-altitude-over-the-andes-iphone-preview.webp",
+    "downloadUrl": "/gallery/high-altitude-over-the-andes-iphone.png",
+    "hasTextFree": false,
+    "createdAt": "2027-01-02T09:58:34.868Z",
     "source": "samples"
   },
   {
-    "id": "high-altitude-into-the-sun-macbook14-notext",
+    "id": "high-altitude-into-the-sun-macbook14",
     "title": "High Altitude · Into the sun",
     "generator": "high-altitude",
     "presetId": "into-the-sun",
@@ -2723,10 +2723,10 @@
       "desktop",
       "sample"
     ],
-    "previewUrl": "/gallery/high-altitude-into-the-sun-macbook14-notext-preview.webp",
-    "downloadUrl": "/gallery/high-altitude-into-the-sun-macbook14-notext.png",
-    "hasTextFree": true,
-    "createdAt": "2027-01-02T08:01:36.980Z",
+    "previewUrl": "/gallery/high-altitude-into-the-sun-macbook14-preview.webp",
+    "downloadUrl": "/gallery/high-altitude-into-the-sun-macbook14.png",
+    "hasTextFree": false,
+    "createdAt": "2027-01-02T09:58:37.916Z",
     "source": "samples"
   }
 ]
