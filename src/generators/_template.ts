@@ -5,7 +5,7 @@
  *   1. Copy this file to src/generators/<your-id>.ts and rename `template` / `tp-` ids.
  *   2. Add one line to GENERATORS in src/generators/index.ts.
  *   3. Add your id to the "seed sensitivity" list in tests/generators.test.ts.
- *   4. npm run og && npm run samples, then npm test.
+ *   4. Make its share image, gallery collection and home art (see CONTRIBUTING.md), then npm test.
  *
  * See CONTRIBUTING.md for the full checklist.
  */

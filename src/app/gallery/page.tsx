@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { GalleryGrid } from "@/components/GalleryGrid";
+import { CollectionCard } from "@/components/CollectionCard";
+import { CollectionFinder } from "@/components/CollectionFinder";
 import { DrivePackButton } from "@/components/DrivePackButton";
-import { GENERATORS } from "@/generators";
 import { JsonLd } from "@/components/JsonLd";
-import { absoluteUrl, pageMetadata, AUTHOR_ID, IMAGE_LICENSE } from "@/config/seo";
-import { getGallery, getSampleItems } from "@/lib/galleryData";
-import { sampleLabel } from "@/lib/generatorPage";
+import { absoluteUrl, pageMetadata, AUTHOR_ID } from "@/config/seo";
+import { collectionsFrom } from "@/lib/collections";
+import { getGallery } from "@/lib/galleryData";
 
 export const metadata: Metadata = pageMetadata({
   title: "Gallery: free desktop & phone wallpapers",
   description:
-    "Free downloads: the Cutting Mat wallpaper pack for MacBook and iPhone, with and without text, plus samples from every Seedwall generator. Download directly or open any one in the studio to customise it.",
+    "Free wallpaper collections for desktop and phone: the Cutting Mat pack for MacBook and iPhone, and a set from every Seedwall look. Download one or open it in the studio.",
   path: "/gallery",
   image: "/og/gallery.png",
 });
@@ -20,43 +20,33 @@ export const revalidate = 3600;
 
 export default async function GalleryPage() {
   const items = await getGallery();
-  // The images hosted on this site, named like their alt text (the Drive pack's own names are "Frame 1" and so on).
-  const local = getSampleItems().flatMap((i) => {
-    const gen = GENERATORS.find((g) => g.id === i.generator);
-    return gen ? [{ item: i, name: sampleLabel(gen, i).alt }] : [];
-  });
+  const collections = collectionsFrom(items);
   const structured = {
     "@context": "https://schema.org",
-    "@type": "ImageGallery",
+    "@type": "CollectionPage",
     name: "Seedwall wallpaper gallery",
     url: absoluteUrl("/gallery"),
     author: { "@id": AUTHOR_ID },
-    numberOfItems: items.length,
-    image: local.map(({ item: i, name }) => ({
-      "@type": "ImageObject",
-      name,
-      creator: { "@id": AUTHOR_ID },
-      contentUrl: absoluteUrl(i.downloadUrl),
-      thumbnailUrl: absoluteUrl(i.previewUrl),
-      width: i.width,
-      height: i.height,
-      encodingFormat: "image/png",
-      isAccessibleForFree: true,
-      ...IMAGE_LICENSE,
-    })),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: collections.length,
+      // A look's own page is the main one for it, so that is what the list points at.
+      itemListElement: collections.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.title, url: absoluteUrl(c.pack ? `/gallery/${c.id}` : `/generators/${c.id}`) })),
+    },
   };
   return (
     <div className="container section">
       <JsonLd data={structured} />
       <div className="section-head">
         <div>
-          <span className="eyebrow">Gallery</span>
-          <h1 className="page-h1">Ready-made <em>wallpapers</em></h1>
-          <p>The Cutting Mat pack from Google Drive plus samples from every generator. Click one to download it or open it in the studio.</p>
+          <h1 className="page-h1">Wallpaper collections</h1>
+          <p>{items.length} wallpapers in {collections.length} sets, newest looks first. Open a set to download from it or to change one in the studio.</p>
         </div>
         <DrivePackButton primary />
       </div>
-      <GalleryGrid items={items} generators={GENERATORS.map((g) => ({ id: g.id, name: g.name }))} />
+      <CollectionFinder names={collections.map((c) => `${c.title} ${c.text}`)}>
+        {collections.map((c, i) => <CollectionCard key={c.id} collection={c} eager={i < 4} />)}
+      </CollectionFinder>
     </div>
   );
 }

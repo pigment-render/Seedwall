@@ -11,5 +11,5 @@
 - [ ] `npm test` passes
 - [ ] `npx tsc --noEmit` passes
 - [ ] Seed snapshots (`tests/__snapshots__`) and `POOL_V1` in `src/lib/seed.ts` are unchanged
-- [ ] New generator: registered in `index.ts`, added to the seed-sensitivity test, `npm run og` and `npm run samples` run
+- [ ] New generator: registered in `index.ts`, added to the seed-sensitivity test, share image, samples and home art made
 - [ ] Original work, not copied from another artist or product

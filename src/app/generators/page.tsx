@@ -3,8 +3,8 @@ import Link from "next/link";
 import { GeneratorCard } from "@/components/GeneratorCard";
 import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl, pageMetadata } from "@/config/seo";
-import { NEW_GENERATORS, SITE } from "@/config/site";
-import { GENERATORS } from "@/generators";
+import { SITE } from "@/config/site";
+import { GENERATORS, isNewGenerator } from "@/generators";
 
 export const metadata: Metadata = pageMetadata({
   title: "All wallpaper generators",
@@ -49,7 +49,7 @@ export default function GeneratorsPage() {
       <div className="section-head">
         <div>
           <span className="eyebrow">Generators</span>
-          <h1 className="page-h1">Wallpaper <em>generators</em></h1>
+          <h1 className="page-h1">Wallpaper generators</h1>
           <p>
             Every look on Seedwall is one TypeScript generator that turns parameters and a seed into an SVG. Each has its own
             page with presets, sample wallpapers, a parameter table and a short guide. Pick one to read about it, or open it in
@@ -60,7 +60,7 @@ export default function GeneratorsPage() {
       </div>
       <div className="grid-cards">
         {GENERATORS.map((g) => (
-          <GeneratorCard key={g.id} gen={g} isNew={NEW_GENERATORS.includes(g.id)} />
+          <GeneratorCard key={g.id} gen={g} isNew={isNewGenerator(g.id)} />
         ))}
       </div>
     </div>

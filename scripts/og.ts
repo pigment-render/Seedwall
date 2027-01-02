@@ -1,6 +1,7 @@
 /**
  * Social share images (1200×630) and PWA icons, rendered with the real generators.
  *   npm run og      → public/og/{default,gallery,<generator>}.png, public/icons/*.png
+ *   npx tsx scripts/og.ts <id>      one look's share image only
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
@@ -50,10 +51,20 @@ async function savePng(svg: string, file: string): Promise<void> {
 mkdirSync("public/og", { recursive: true });
 mkdirSync("public/icons", { recursive: true });
 
+const lookImage = (g: (typeof GENERATORS)[number]) =>
+  savePng(withOverlay(wallpaper(g.id), card(`${g.name}`, `wallpaper generator · ${g.presets.length} presets · free PNG`)), `public/og/${g.id}.png`);
+
+const only = process.argv[2];
+if (only) {
+  const look = getGenerator(only);
+  if (!look) throw new Error(`No look called "${only}"`);
+  await lookImage(look);
+  process.exit(0);
+}
+
 await savePng(withOverlay(wallpaper("cutting-mat", "blue-bold"), card("Wallpapers grown from a seed", "seedwall.suryansh.work · free · any screen")), "public/og/default.png");
 
-for (const g of GENERATORS)
-  await savePng(withOverlay(wallpaper(g.id), card(`${g.name}`, `wallpaper generator · ${g.presets.length} presets · free PNG`)), `public/og/${g.id}.png`);
+for (const g of GENERATORS) await lookImage(g);
 
 // Gallery: a 4×2 collage of different generators.
 const picks = ["cutting-mat", "flow-field", "landscape", "git-graph", "aurora", "truchet", "marble", "code-city"];

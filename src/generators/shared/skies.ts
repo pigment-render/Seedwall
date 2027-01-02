@@ -1,4 +1,4 @@
-import type { Pt2, Pt3 } from "./jets";
+import type { Pt2 } from "./jets";
 
 /**
  * Photographs of real skies, found through Openverse. All are CC0 (public domain dedication), so they
@@ -16,15 +16,9 @@ export interface Sky {
   /** Where the sun is, or the brightest part of the sky, and how strong its glare is over the jets. */
   sun: Pt2;
   glare: number;
-  /** Direction towards the light on screen: X right, Y up, Z towards you. Negative Z is backlight. */
-  light: Pt3;
   sunColor: string;
-  /** Light from above and light bounced from below. */
-  above: string;
-  below: string;
-  /** What distance fades the jets towards. */
+  /** Behind the photo while it loads. */
   haze: string;
-  trail: string;
   /** Which part of the photo a tall, narrow screen shows. */
   focus: number;
   /** Lowest place for the jets. */
@@ -43,19 +37,19 @@ const SUMMIT: readonly Pt2[] = [
 export const SKIES: Record<SkyId, Sky> = {
   andes: {
     name: "Andes", author: "Julian Mora", source: "https://commons.wikimedia.org/wiki/File:Sea_of_clouds_behind_mountains_(Unsplash).jpg",
-    w: 3742, h: 2495, sun: [0.2, -0.1], glare: 0, light: [-0.45, 0.8, 0.4], sunColor: "#fff6e6", above: "#7fa6c4", below: "#b9c6d2", haze: "#b4c6d6", trail: "#ffffff", focus: 0.4, floor: 0.62,
+    w: 3742, h: 2495, sun: [0.2, -0.1], glare: 0, sunColor: "#fff6e6", haze: "#b4c6d6", focus: 0.4, floor: 0.62,
   },
   "rose-peak": {
     name: "Rose peak", author: "Cédric Servay", source: "https://commons.wikimedia.org/wiki/File:Mighty_peak_above_clouds_(Unsplash).jpg",
-    w: 3840, h: 2560, sun: [0.8, 0.3], glare: 0.12, light: [0.62, 0.68, 0.28], sunColor: "#fff0e6", above: "#c9b4c0", below: "#a98f99", haze: "#efdfe3", trail: "#fffafa", focus: 0.53, floor: 0.6, front: SUMMIT, cloud: [0.66, 0.76],
+    w: 3840, h: 2560, sun: [0.8, 0.3], glare: 0.12, sunColor: "#fff0e6", haze: "#efdfe3", focus: 0.53, floor: 0.6, front: SUMMIT, cloud: [0.66, 0.76],
   },
   sunbreak: {
     name: "Sunbreak", author: "Sebastien Gabriel", source: "https://commons.wikimedia.org/wiki/File:Sea_of_clouds_(Stocksnap).jpg",
-    w: 3840, h: 2091, sun: [0.455, 0.56], glare: 0.5, light: [0.05, 0.5, -0.86], sunColor: "#ffe2b0", above: "#8fa6bd", below: "#a88a66", haze: "#f3dcc0", trail: "#fff4e2", focus: 0.46, floor: 0.66, cloud: [0.72, 0.9],
+    w: 3840, h: 2091, sun: [0.455, 0.56], glare: 0.5, sunColor: "#ffe2b0", haze: "#f3dcc0", focus: 0.46, floor: 0.66, cloud: [0.72, 0.9],
   },
   "blue-front": {
     name: "Blue front", author: "Anton Gudkov", source: "https://commons.wikimedia.org/wiki/File:Sun_above_clouds_(Unsplash).jpg",
-    w: 3840, h: 2160, sun: [0.84, 0.1], glare: 0.45, light: [0.66, 0.66, -0.12], sunColor: "#f4fbff", above: "#3f7fc0", below: "#24405e", haze: "#8fb6da", trail: "#f6fbff", focus: 0.62, floor: 0.62,
+    w: 3840, h: 2160, sun: [0.84, 0.1], glare: 0.45, sunColor: "#f4fbff", haze: "#8fb6da", focus: 0.62, floor: 0.62,
   },
 };
 

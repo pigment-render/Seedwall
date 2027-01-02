@@ -24,10 +24,13 @@ Each look is one file in `src/generators/` that exports a `Generator`, which is 
 3. **Add it to the seed-sensitivity test.** Add your id to the list in `tests/generators.test.ts`.
 4. **Generate the assets:**
    ```bash
-   npm run og        # public/og/<your-id>.png (share image)
-   npm run samples   # public/gallery samples + manifest
+   npx tsx scripts/og.ts <your-id>        # share image
+   npx tsx scripts/samples.ts <your-id>   # its gallery collection
+   npm run home:art                       # the home page hero, which shows the newest looks
    ```
-5. **Check it.** Run `npm test` and `npx tsc --noEmit`, then open `/studio` and try every preset at desktop and phone sizes.
+5. **Check it.** Run `npm test` and `npx tsc --noEmit`, then look at every preset side by side: `npx tsx scripts/look-sheet.ts <your-id> desktop sheet.png`, and again with `phone`.
+
+The last look in `GENERATORS` is the newest one. It opens the home page and heads the gallery without any other change.
 
 ### Rules every generator follows
 

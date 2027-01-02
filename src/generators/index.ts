@@ -103,3 +103,13 @@ export function getGenerator(id: string): AnyGenerator | undefined {
 
 export * from "./render";
 export type { AnyGenerator, Generator, Params, ParamValue, Preset, Size } from "./types";
+
+/**
+ * The newest looks, newest first. Looks are registered in the order they were added, so a new one shows up
+ * at the top of the home page, in the gallery and with a "New" tag without being listed anywhere else.
+ */
+export const newestGenerators = (count: number): AnyGenerator[] => GENERATORS.slice(-count).reverse();
+
+/** How many of the newest looks carry a "New" tag. */
+const NEW_TAGS = 8;
+export const isNewGenerator = (id: string): boolean => newestGenerators(NEW_TAGS).some((g) => g.id === id);

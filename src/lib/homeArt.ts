@@ -1,24 +1,27 @@
 /**
- * The painting at the top of the home page: Impasto's Sea Meadow presets, pre-rendered by
- * `npm run home:art` and repainted live by seed in the wall label. Shared by the script, the hero
- * and the label so their sizes and paths always agree.
+ * The pictures at the top of the home page: the newest looks, pre-rendered by `npm run home:art` (which
+ * `npm run samples` also runs). Shared by the script, the hero and the tests so names and sizes always agree.
  */
 export const HOME_ART = {
-  gen: "impasto",
-  presets: { dark: "sea-meadow-dusk", light: "sea-meadow" },
+  /** How many of the newest looks the hero shows. */
+  looks: 5,
   wide: { w: 1920, h: 1200 },
   wideSmall: { w: 1280, h: 800 },
   tall: { w: 900, h: 1950 },
-  live: { wide: { w: 1600, h: 1000 }, tall: { w: 780, h: 1690 } },
+  thumb: { w: 240, h: 150 },
   tallQuery: "(max-aspect-ratio: 2/3)",
 } as const;
 
-export type ArtTone = "day" | "dusk";
-export type ArtShape = "wide" | "wide-1280" | "tall";
+export type ArtShape = "wide" | "wide-1280" | "tall" | "thumb";
 export type ArtExt = "avif" | "webp";
 
-export const homeArtPath = (tone: ArtTone, shape: ArtShape, ext: ArtExt): string => `/home/sea-meadow-${tone}-${shape}.${ext}`;
+/** Every file one look needs. The thumbnail is small enough to be WebP only. */
+export const ART_FILES: readonly (readonly [ArtShape, ArtExt])[] = [
+  ["wide", "avif"], ["wide", "webp"], ["wide-1280", "avif"], ["wide-1280", "webp"], ["tall", "avif"], ["tall", "webp"], ["thumb", "webp"],
+];
+
+export const homeArtPath = (look: string, shape: ArtShape, ext: ArtExt): string => `/home/${look}-${shape}.${ext}`;
 
 /** Size budgets in bytes, checked by the script and the tests. */
 export const HOME_ART_BUDGET = (shape: ArtShape, ext: ArtExt): number =>
-  ext === "webp" ? 420_000 : shape === "tall" ? 160_000 : 260_000;
+  shape === "thumb" ? 12_000 : ext === "webp" ? 420_000 : shape === "tall" ? 160_000 : 260_000;

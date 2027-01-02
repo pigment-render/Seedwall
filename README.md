@@ -175,10 +175,10 @@ npx tsx scripts/render.ts --gen aurora --all-presets --all-devices --no-text
 npx tsx scripts/render.ts --gen flow-field --theme tokyo-night --device 4k
 npx tsx scripts/render.ts --gen topographic --size 5120x2880 --params '{"bg":"#101820","line":"#fee715"}'
 npx tsx scripts/render.ts --gen geometric --preset bauhaus --device iphone --publish   # → public/gallery + manifest
-npm run samples       # regenerate 3 samples per generator
+npm run samples       # regenerate 3 samples per look, and the home page pictures
 npm run sync:drive    # refresh the Drive snapshot (fallback + real pixel sizes)
 npm run og            # regenerate social share images (public/og) and PWA icons (public/icons)
-npm run home:art      # re-render the home page painting (public/home) after changing the Sea Meadow presets
+npm run home:art      # only the home page pictures (public/home): the five newest looks
 npm run icons         # re-render favicon.ico and apple-icon.png from src/app/icon.svg
 ```
 

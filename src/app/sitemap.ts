@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/config/seo";
 import { GUIDES } from "@/content/guides";
 import { GENERATORS } from "@/generators";
+import { PACK_IDS } from "@/lib/collections";
 import { getSampleItems, samplesFor } from "@/lib/galleryData";
 import { LIVE_SCENES } from "@/live";
 import { posterPath } from "@/live/poster";
@@ -11,10 +12,10 @@ import { posterPath } from "@/live/poster";
  * is accurate, so these are edited by hand when a page changes, never set to the build time.
  */
 const UPDATED = {
-  home: "2026-12-05",
+  home: "2027-01-02",
   studio: "2026-11-26",
   paint: "2026-11-22",
-  gallery: "2026-12-21",
+  gallery: "2027-01-02",
   live: "2026-12-21",
   liveScenes: "2026-11-26",
   daily: "2026-11-22",
@@ -40,6 +41,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/studio", UPDATED.studio),
     page("/paint", UPDATED.paint),
     page("/gallery", UPDATED.gallery, getSampleItems().map((i) => absoluteUrl(i.downloadUrl))),
+    // Only the packs: a look's collection points search engines at its own page below.
+    ...PACK_IDS.map((id) => page(`/gallery/${id}`, UPDATED.gallery)),
     page("/live", UPDATED.live),
     page("/daily", UPDATED.daily),
     page("/mac", UPDATED.mac),

@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { Young_Serif } from "next/font/google";
 import Link from "next/link";
-import { GalleryGrid } from "@/components/GalleryGrid";
+import { CollectionCard } from "@/components/CollectionCard";
 import { GitHubForm } from "@/components/GitHubForm";
 import { HomeHero } from "@/components/HomeHero";
 import { LiveThumb } from "@/components/LiveThumb";
 import { LookTile } from "@/components/LookTile";
 import { SeedJump } from "@/components/SeedJump";
-import { NEW_GENERATORS } from "@/config/site";
-import { GENERATORS, getGenerator, resolveParams } from "@/generators";
+import { GENERATORS, getGenerator, newestGenerators, resolveParams } from "@/generators";
 import { THEMES } from "@/generators/shared/themes";
-import { getDriveItems, getSampleItems } from "@/lib/galleryData";
+import { collectionsFrom } from "@/lib/collections";
+import { getGallery } from "@/lib/galleryData";
+import { HOME_ART } from "@/lib/homeArt";
 import { SEED_MAX, dailySeed, isoDate, wallpaperFromSeed } from "@/lib/seed";
 
 export const revalidate = 3600;
@@ -35,15 +36,13 @@ const ELSEWHERE = [
 const HANG = ["span-5", "span-4", "span-3", "span-3", "span-4", "span-5"];
 
 export default async function HomePage() {
-  const drive = await getDriveItems();
-  // A mix: with-text desktop mats from the pack, then a generated sample per generator.
-  const featured = [
-    ...drive.filter((i) => !i.hasTextFree && i.presetId?.endsWith("-bold")).slice(0, 4),
-    ...drive.filter((i) => i.height > i.width && !i.hasTextFree).slice(0, 2),
-    // One desktop sample of each new look, then the older generators.
-    ...NEW_GENERATORS.flatMap((id) => getSampleItems().filter((i) => i.generator === id && i.width > i.height).slice(0, 1)),
-  ].slice(0, 8);
-  const looks = NEW_GENERATORS.slice(0, 6).flatMap((id) => getGenerator(id) ?? []);
+  // Each part of the page shows the next newest looks after the part above it, so nothing repeats and a new
+  // look pushes the rest down by one.
+  const newest = newestGenerators(HOME_ART.looks + HANG.length + 4);
+  const looks = newest.slice(HOME_ART.looks, HOME_ART.looks + HANG.length);
+  const items = await getGallery();
+  const collections = collectionsFrom(items), later = newest.slice(HOME_ART.looks + HANG.length).map((g) => g.id);
+  const featured = [...collections.filter((c) => c.pack), ...collections.filter((c) => later.includes(c.id))];
   const today = new Date();
   const daily = wallpaperFromSeed(dailySeed(isoDate(today)));
   const dailyGen = getGenerator(daily.gen);
@@ -114,7 +113,7 @@ export default async function HomePage() {
       <section id="generators" className="container home-section home-looks" aria-labelledby="looks-h">
         <div className="home-head">
           <h2 id="looks-h">{N} looks, from cutting mats to black holes.</h2>
-          <p>Each look is one TypeScript file that turns a few parameters and a seed into an SVG. These six are the newest.</p>
+          <p>Each look is one TypeScript file that turns a few parameters and a seed into an SVG. The five newest are at the top of this page, and these six came just before them.</p>
         </div>
         <div className="look-hang">
           {looks.map((g, i) => (
@@ -143,7 +142,7 @@ export default async function HomePage() {
             </Link>
             <h3>A photo, repainted with a palette knife</h3>
             <p>
-              Drop in a photo and the knife that painted the top of this page lays it down in thick strokes, at any screen size. It runs in your
+              Drop in a photo and a digital palette knife lays it down in thick strokes, at any screen size. It runs in your
               browser, so the photo is never uploaded.
             </p>
             <Link className="btn" href="/paint">Paint a photo</Link>
@@ -166,11 +165,13 @@ export default async function HomePage() {
         <div className="home-head home-head-row">
           <div>
             <h2 id="featured-h">Ready to download</h2>
-            <p>The Cutting Mat pack from Google Drive, and a sample of each new look. Click one to download it.</p>
+            <p>Finished wallpapers for desktop and phone, in sets.</p>
           </div>
-          <Link className="home-more" href="/gallery">See all {drive.length + getSampleItems().length}</Link>
+          <Link className="home-more" href="/gallery">See all {collections.length} collections</Link>
         </div>
-        <GalleryGrid compact items={featured} generators={GENERATORS.map((g) => ({ id: g.id, name: g.name }))} />
+        <ul className="collections">
+          {featured.map((c) => <li key={c.id}><CollectionCard collection={c} /></li>)}
+        </ul>
       </section>
 
       <section className="container home-section home-elsewhere" aria-labelledby="elsewhere-h">

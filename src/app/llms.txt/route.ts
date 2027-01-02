@@ -19,7 +19,7 @@ export function GET(): Response {
     "## Pages",
     `- [Studio](${absoluteUrl("/studio")}): pick a generator and preset, change colours, apply an editor theme, write a quote or go text-free, download PNG/SVG.`,
     `- [Paint my photo](${absoluteUrl("/paint")}): turn a photo into a palette-knife impasto painting in the browser (nothing is uploaded), download PNG/SVG.`,
-    `- [Gallery](${absoluteUrl("/gallery")}): the Cutting Mat pack (desktop + phone, with and without text) and generated samples, all free to download.`,
+    `- [Gallery](${absoluteUrl("/gallery")}): ready-made wallpapers in collections, one for each look plus two Cutting Mat packs (desktop + phone, with and without text), all free to download.`,
     `- [All generators](${absoluteUrl("/generators")}): every look on one page, each linking to its own page with presets, samples and a guide.`,
     `- [Today's seed](${absoluteUrl("/today")}): one wallpaper a day, the same for everyone. Every seed from 1 to 999999 has a page at ${SITE.url}/s/{seed}.`,
     `- GitHub wallpapers: ${SITE.url}/u/{username} draws someone's real public contribution graph and commit history.`,
