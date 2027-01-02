@@ -7,7 +7,7 @@ import { getTheme } from "@/generators/shared/themes";
 import { SAFE_AREA, lockScreenZones, safeAreaApplies, type SafeAreaMode } from "@/generators/shared/safeArea";
 import { decodeState, encodeState, initialState, type StudioState } from "@/lib/studioState";
 import { scopeSvgIds } from "@/lib/scopeSvg";
-import { downloadBlob, svgToPngBlob } from "@/lib/svgToPng";
+import { downloadBlob, downloadSvg, svgToPngBlob } from "@/lib/svgToPng";
 import { trackDownload } from "@/lib/analytics";
 import { useDebounced } from "@/lib/useDebounced";
 import { setTargets, setZipName } from "@/lib/exportSet";
@@ -240,8 +240,10 @@ export function Studio() {
               {progress ? `Set ${Math.min(progress.done + 1, progress.total)}/${progress.total}` : "Download set"}
             </button>
             <button type="button" className="btn" onClick={() => {
-                downloadBlob(new Blob([fullSvg()], { type: "image/svg+xml" }), filename("svg"));
-                trackDownload({ source: "studio", format: "svg", generator: state.gen, width: state.w, height: state.h });
+                downloadSvg(fullSvg(), filename("svg")).then(
+                  () => trackDownload({ source: "studio", format: "svg", generator: state.gen, width: state.w, height: state.h }),
+                  () => setToast("Couldn't save the SVG. Check your connection and try again."),
+                );
               }}>
               SVG
             </button>

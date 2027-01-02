@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
+import { inlinePhotoFiles } from "./photoFiles";
 
 const FONT_DIR = join(process.cwd(), "public", "fonts");
 const fontFiles = (): string[] =>
@@ -10,7 +11,7 @@ const fontFiles = (): string[] =>
 
 /** Rasterise an SVG to PNG with the same fonts the site uses. Node-only. */
 export function svgToPngBuffer(svg: string, width?: number): Buffer {
-  const resvg = new Resvg(svg, {
+  const resvg = new Resvg(inlinePhotoFiles(svg), {
     font: { fontFiles: fontFiles(), loadSystemFonts: false, defaultFontFamily: "Inter" },
     fitTo: width ? { mode: "width", value: width } : { mode: "original" },
     shapeRendering: 2,

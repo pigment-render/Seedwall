@@ -2,6 +2,9 @@ import koi from "./koi";
 import medusa from "./medusa";
 import nightTrain from "./night-train";
 import papercut from "./papercut";
+import afterburner from "./afterburner";
+import formation from "./formation";
+import highAltitude from "./high-altitude";
 import type { GeneratorGuide } from "./types";
 import ascent from "./ascent";
 import attractor from "./attractor";
@@ -52,6 +55,9 @@ export type { GeneratorGuide } from "./types";
  * A generator without an entry simply shows no guide.
  */
 const GUIDES: Record<string, GeneratorGuide> = {
+  afterburner,
+  formation,
+  "high-altitude": highAltitude,
   ascent,
   attractor,
   aurora,

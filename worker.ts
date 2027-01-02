@@ -4,10 +4,11 @@
 // replaces it, PNG requests to the image API go to PNG_ORIGIN when one is set, and otherwise get a 503
 // saying PNGs are coming back with Pigment, with a link to the SVG (a 503 tells crawlers the outage is
 // temporary). SVG and JSON responses, and every page, are served here.
+import { embedPhotos, hasPhotos } from "./src/lib/photos";
 // @ts-expect-error: generated at build time
 import { default as handler } from "./.open-next/worker.js";
 
-interface Env { PNG_ORIGIN?: string; [key: string]: unknown }
+interface Env { PNG_ORIGIN?: string; ASSETS: Fetcher; [key: string]: unknown }
 
 const PNG_ROUTES = /^\/api\/(render|daily|s\/[^/]+|u\/[^/]+)\/?$/;
 
@@ -39,6 +40,18 @@ export default {
       for (const h of ["x-vercel-id", "x-vercel-cache", "server", "strict-transport-security"]) headers.delete(h);
       return new Response(res.body, { status: res.status, headers });
     }
-    return handler.fetch(request, env, ctx);
+    const res: Response = await handler.fetch(request, env, ctx);
+    // An SVG opened on its own can't load the photos some looks link to, so put them in the file.
+    if (!url.pathname.startsWith("/api/") || !res.headers.get("Content-Type")?.startsWith("image/svg+xml") || !res.body) return res;
+    const svg = await res.text(), headers = new Headers(res.headers);
+    if (!hasPhotos(svg)) return new Response(svg, { status: res.status, headers });
+    headers.delete("Content-Length");
+    headers.delete("ETag");
+    const full = await embedPhotos(svg, async (path) => {
+      const photo = await env.ASSETS.fetch(new URL(path, url));
+      if (!photo.ok) throw new Error(`photo ${path}: ${photo.status}`);
+      return `data:image/jpeg;base64,${Buffer.from(await photo.arrayBuffer()).toString("base64")}`;
+    });
+    return new Response(full, { status: res.status, headers });
   },
 } satisfies ExportedHandler<Env>;

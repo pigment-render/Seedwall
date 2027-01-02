@@ -41,7 +41,7 @@ The tests enforce most of these.
 - **Params:** you need a `seed` param (`kind: "seed"`) and at least one colour with `role: "bg"`. Give foreground and accent colours `role: "fg"` / `"accent"` so editor themes can recolour them.
 - **Presets:** at least 4, with unique ids. The first one is the default. Preset values must be valid for their param (in range, an existing option, and so on).
 - **Valid output:** the SVG must be well-formed and contain no `NaN`, `undefined` or `Infinity`.
-- **Original work.** Don't copy someone else's artwork or a commercial wallpaper. Being inspired by a style is fine; reproducing a specific piece is not.
+- **Original work.** Don't copy someone else's artwork or a commercial wallpaper. Being inspired by a style is fine; reproducing a specific piece is not. A look may link a photo from `public/` (see `shared/skies.ts`) if it is CC0 or public domain and credited next to the file.
 
 Helpers worth knowing: `shared/rng.ts` (`range`, `pick`), `shared/noise.ts`, `shared/palettes.ts`, `shared/color.ts`, `shared/svg.ts` (`grainFilter`, `blurFilter`, `smoothPath`) and `shared/contours.ts`.
 
